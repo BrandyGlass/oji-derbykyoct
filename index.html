@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>ダービー卿チャレンジトロフィー 2026 消去法</title>
+  <style>
+    :root{
+      --bg:#0b1020;
+      --panel:#121a2f;
+      --panel-2:#18223d;
+      --line:#283557;
+      --text:#edf2ff;
+      --muted:#a7b3d1;
+      --accent:#67e8f9;
+      --accent-2:#8b5cf6;
+      --good:#22c55e;
+      --bad:#ef4444;
+      --warn:#f59e0b;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+      --radius: 18px;
+      --radius-sm: 12px;
+      --max: 1120px;
+    }
+
+    *{box-sizing:border-box}
+    html,body{
+      margin:0;
+      padding:0;
+      background:
+        radial-gradient(circle at top right, rgba(103,232,249,.08), transparent 28%),
+        radial-gradient(circle at top left, rgba(139,92,246,.10), transparent 25%),
+        var(--bg);
+      color:var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", "Noto Sans JP", sans-serif;
+      line-height:1.6;
+      -webkit-text-size-adjust:100%;
+    }
+
+    body{
+      padding:20px 14px 40px;
+    }
+
+    .wrap{
+      max-width:var(--max);
+      margin:0 auto;
+    }
+
+    .hero{
+      background: linear-gradient(180deg, rgba(24,34,61,.95), rgba(18,26,47,.96));
+      border:1px solid var(--line);
+      border-radius:24px;
+      padding:22px 18px;
+      box-shadow:var(--shadow);
+      margin-bottom:18px;
+    }
+
+    .top-row{
+      display:flex;
+      flex-wrap:wrap;
+      gap:10px;
+      margin-bottom:12px;
+    }
+
+    .tag{
+      display:inline-flex;
+      align-items:center;
+      gap:6px;
+      min-height:36px;
+      padding:8px 12px;
+      border:1px solid var(--line);
+      border-radius:999px;
+      background:rgba(255,255,255,.03);
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .tag.accent{
+      color:#dffaff;
+      border-color:rgba(103,232,249,.35);
+      background:rgba(103,232,249,.08);
+    }
+
+    .tag.warn{
+      color:#ffe7be;
+      border-color:rgba(245,158,11,.35);
+      background:rgba(245,158,11,.10);
+    }
+
+    h1{
+      margin:0 0 8px;
+      font-size: clamp(28px, 6vw, 40px);
+      line-height:1.15;
+      letter-spacing:.01em;
+    }
+
+    .lead{
+      margin:0;
+      color:var(--muted);
+      font-size:15px;
+    }
+
+    .grid{
+      display:grid;
+      gap:16px;
+    }
+
+    .grid-2{
+      grid-template-columns: 1.05fr .95fr;
+      align-items:start;
+    }
+
+    .card{
+      background: linear-gradient(180deg, rgba(18,26,47,.96), rgba(14,20,36,.96));
+      border:1px solid var(--line);
+      border-radius:var(--radius);
+      padding:16px;
+      box-shadow:var(--shadow);
+    }
+
+    .card h2{
+      margin:0 0 10px;
+      font-size:20px;
+      line-height:1.3;
+    }
+
+    .card h3{
+      margin:0 0 8px;
+      font-size:16px;
+      line-height:1.35;
+    }
+
+    .sub{
+      margin:0 0 14px;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .conditions{
+      display:grid;
+      gap:10px;
+    }
+
+    .condition{
+      border:1px solid var(--line);
+      background:rgba(255,255,255,.025);
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .condition-head{
+      display:flex;
+      align-items:center;
+      gap:10px;
+      margin-bottom:8px;
+      flex-wrap:wrap;
+    }
+
+    .condition-code{
+      min-width:40px;
+      min-height:30px;
+      display:inline-flex;
+      align-items:center;
+      justify-content:center;
+      border-radius:10px;
+      background:rgba(239,68,68,.14);
+      color:#ffd2d2;
+      font-weight:800;
+      font-size:13px;
+      border:1px solid rgba(239,68,68,.25);
+      padding:0 10px;
+    }
+
+    .condition-title{
+      font-weight:800;
+      font-size:16px;
+    }
+
+    .condition p{
+      margin:0;
+      color:var(--muted);
+      font-size:14px;
+    }
+
+    .stats{
+      display:grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap:10px;
+    }
+
+    .stat{
+      border:1px solid var(--line);
+      border-radius:16px;
+      padding:14px 12px;
+      background:rgba(255,255,255,.025);
+    }
+
+    .stat-label{
+      color:var(--muted);
+      font-size:13px;
+      font-weight:700;
+      margin-bottom:8px;
+    }
+
+    .stat-value{
+      font-size: clamp(22px, 5vw, 34px);
+      font-weight:900;
+      line-height:1;
+    }
+
+    .stat-value.good{ color:var(--good); }
+    .stat-value.bad{ color:var(--bad); }
+    .stat-value.accent{ color:var(--accent); }
+
+    .remain-list{
+      display:grid;
+      gap:12px;
+      margin-top:12px;
+    }
+
+    .horse-card{
+      border:1px solid rgba(34,197,94,.28);
+      background:linear-gradient(180deg, rgba(34,197,94,.10), rgba(34,197,94,.04));
+      border-radius:16px;
+      padding:14px;
+    }
+
+    .horse-top{
+      display:flex;
+      justify-content:space-between;
+      gap:12px;
+      align-items:flex-start;
+      margin-bottom:10px;
+      flex-wrap:wrap;
+    }
+
+    .horse-name{
+      font-size:20px;
+      font-weight:900;
+      line-height:1.2;
+    }
+
+    .horse-ok{
+      display:inline-flex;
+      align-items:center;
+      min-height:34px;
+      padding:7px 12px;
+      border-radius:999px;
+      background:rgba(34,197,94,.15);
+      color:#ddffe7;
+      border:1px solid rgba(34,197,94,.28);
+      font-weight:800;
+      font-size:13px;
+      white-space:nowrap;
+    }
+
+    .meta{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+    }
+
+    .pill{
+      display:inline-flex;
+      align-items:center;
+      min-height:34px;
+      padding:7px 10px;
+      border-radius:999px;
+      background:rgba(255,255,255,.04);
+      border:1px solid var(--line);
+      color:var(--text);
+      font-size:13px;
+      font-weight:700;
+    }
+
+    .note{
+      margin-top:10px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    details{
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(255,255,255,.025);
+      overflow:hidden;
+    }
+
+    summary{
+      list-style:none;
+      cursor:pointer;
+      padding:16px;
+      font-weight:800;
+      font-size:16px;
+      display:flex;
+      align-items:center;
+      justify-content:space-between;
+      gap:10px;
+    }
+
+    summary::-webkit-details-marker{ display:none; }
+
+    .details-body{
+      padding:0 16px 16px;
+      display:grid;
+      gap:10px;
+    }
+
+    .elim-card{
+      border:1px solid rgba(239,68,68,.22);
+      background:rgba(239,68,68,.05);
+      border-radius:14px;
+      padding:12px;
+    }
+
+    .elim-name{
+      font-size:17px;
+      font-weight:900;
+      margin-bottom:8px;
+    }
+
+    .reasons{
+      display:flex;
+      flex-wrap:wrap;
+      gap:8px;
+      margin-top:8px;
+    }
+
+    .reason{
+      display:inline-flex;
+      align-items:center;
+      min-height:30px;
+      padding:6px 10px;
+      border-radius:999px;
+      background:rgba(239,68,68,.12);
+      border:1px solid rgba(239,68,68,.22);
+      color:#ffd8d8;
+      font-size:12px;
+      font-weight:800;
+    }
+
+    .table-wrap{
+      overflow:auto;
+      border:1px solid var(--line);
+      border-radius:16px;
+      background:rgba(255,255,255,.02);
+    }
+
+    table{
+      width:100%;
+      border-collapse:collapse;
+      min-width:860px;
+    }
+
+    th, td{
+      padding:12px 10px;
+      border-bottom:1px solid rgba(255,255,255,.06);
+      text-align:left;
+      vertical-align:top;
+      font-size:14px;
+    }
+
+    th{
+      position:sticky;
+      top:0;
+      background:#131d35;
+      color:#dfe7ff;
+      font-size:13px;
+      z-index:1;
+    }
+
+    tbody tr:hover{
+      background:rgba(255,255,255,.025);
+    }
+
+    .status{
+      font-weight:900;
+      white-space:nowrap;
+    }
+
+    .status.good{ color:var(--good); }
+    .status.bad{ color:var(--bad); }
+
+    .small{
+      color:var(--muted);
+      font-size:12px;
+    }
+
+    .footer-note{
+      margin-top:16px;
+      color:var(--muted);
+      font-size:13px;
+    }
+
+    @media (max-width: 900px){
+      .grid-2{
+        grid-template-columns:1fr;
+      }
+    }
+
+    @media (max-width: 640px){
+      body{ padding:14px 10px 28px; }
+      .hero{ padding:18px 14px; border-radius:20px; }
+      .card{ padding:14px; }
+      .stats{ grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .horse-name{ font-size:18px; }
+      .tag, .pill, .horse-ok, .reason, summary{
+        min-height:40px;
+      }
+      th, td{
+        padding:10px 8px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap" id="app"></div>
+
+  <script>
+    const raceData = {
+      raceName: "ダービー卿チャレンジトロフィー 2026",
+      subtitle: "重賞の消去法サイト",
+      date: "2026年4月4日（土）",
+      course: "中山",
+      distance: 1600,
+      surface: "芝・外",
+      classText: "4歳以上 オープン / ハンデ",
+      registeredCount: 21,
+      status: "特別登録ベースの暫定版",
+      note: "JRAの出馬表は4月2日更新予定。現時点では登録馬ベースで判定しています。",
+      sources: [
+        "JRA 登録馬情報・開催情報",
+        "スポーツナビ 競走馬データベース"
+      ],
+      conditions: [
+        {
+          code: "A",
+          short: "6歳以上",
+          title: "6歳以上は消し",
+          description: "近年は4歳・5歳が中心。公開用の強め条件として、6歳以上は一律で消します。"
+        },
+        {
+          code: "B",
+          short: "前走非マイル",
+          title: "前走が芝1600m以外なら消し",
+          description: "このレースは前走マイル組が中心。前走が芝1600m以外なら切ります。"
+        },
+        {
+          code: "C",
+          short: "前走10着以下",
+          title: "前走10着以下は消し",
+          description: "例外はありますが、強めの足切りとして前走大敗は消しに寄せます。"
+        },
+        {
+          code: "D",
+          short: "芝マイル勝ちなし",
+          title: "JRA芝1600mの勝ち鞍がない馬は消し",
+          description: "距離実績重視。JRA芝1600mで勝ったことがない馬は消します。"
+        }
+      ],
+      horses: [
+        { name:"イミグラントソング", age:4, lastRace:"関屋記念", lastFinish:11, lastGrade:"G3", lastDistance:1600, hasTurfMileWin:true },
+        { name:"エエヤン", age:6, lastRace:"東風S", lastFinish:15, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true },
+        { name:"エンペラーズソード", age:4, lastRace:"東風S", lastFinish:7, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true },
+        { name:"クルゼイロドスル", age:6, lastRace:"睦月S", lastFinish:7, lastGrade:"OP", lastDistance:1600, hasTurfMileWin:true },
+        { name:"ケイアイセナ", age:7, lastRace:"小倉大賞典", lastFinish:2, lastGrade:"G3", lastDistance:1800, hasTurfMileWin:true },
+        { name:"サイルーン", age:7, lastRace:"中山記念", lastFinish:7, lastGrade:"G2", lastDistance:1800, hasTurfMileWin:true },
+        { name:"サンストックトン", age:7, lastRace:"中山記念", lastFinish:9, lastGrade:"G2", lastDistance:1800, hasTurfMileWin:false },
+        { name:"シリウスコルト", age:5, lastRace:"東京新聞杯", lastFinish:5, lastGrade:"G3", lastDistance:1600, hasTurfMileWin:false },
+        { name:"ジュンブロッサム", age:7, lastRace:"キャピタルS", lastFinish:7, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true },
+        { name:"スズハローム", age:6, lastRace:"洛陽S", lastFinish:1, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true },
+        { name:"ゾンニッヒ", age:8, lastRace:"東風S", lastFinish:5, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true },
+        { name:"タイムトゥヘヴン", age:8, lastRace:"福島記念", lastFinish:13, lastGrade:"G3", lastDistance:2000, hasTurfMileWin:true },
+        { name:"タシット", age:7, lastRace:"東風S", lastFinish:12, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true },
+        { name:"ダディーズビビッド", age:8, lastRace:"阪急杯", lastFinish:14, lastGrade:"G3", lastDistance:1400, hasTurfMileWin:true },
+        { name:"ファーヴェント", age:5, lastRace:"京都金杯", lastFinish:2, lastGrade:"G3", lastDistance:1600, hasTurfMileWin:true },
+        { name:"ブエナオンダ", age:5, lastRace:"東京新聞杯", lastFinish:15, lastGrade:"G3", lastDistance:1600, hasTurfMileWin:true },
+        { name:"マテンロウオリオン", age:7, lastRace:"小倉大賞典", lastFinish:15, lastGrade:"G3", lastDistance:1800, hasTurfMileWin:true },
+        { name:"マンマリアーレ", age:6, lastRace:"総武S", lastFinish:12, lastGrade:"OP", lastDistance:1800, hasTurfMileWin:false },
+        { name:"ミニトランザット", age:4, lastRace:"石清水S", lastFinish:1, lastGrade:"3勝クラス", lastDistance:1600, hasTurfMileWin:true },
+        { name:"メタルスピード", age:6, lastRace:"幕張S", lastFinish:1, lastGrade:"3勝クラス", lastDistance:1600, hasTurfMileWin:true },
+        { name:"レガーロデルシエロ", age:5, lastRace:"東風S", lastFinish:3, lastGrade:"L", lastDistance:1600, hasTurfMileWin:true }
+      ]
+    };
+
+    function evaluateHorse(horse){
+      const reasons = [];
+
+      if (horse.age >= 6) {
+        reasons.push("A: 6歳以上");
+      }
+      if (horse.lastDistance !== 1600) {
+        reasons.push("B: 前走が芝1600m以外");
+      }
+      if (horse.lastFinish >= 10) {
+        reasons.push("C: 前走10着以下");
+      }
+      if (!horse.hasTurfMileWin) {
+        reasons.push("D: JRA芝1600m勝ちなし");
+      }
+
+      return {
+        ...horse,
+        reasons,
+        eliminated: reasons.length > 0
+      };
+    }
+
+    function escapeHtml(str){
+      return String(str)
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+    }
+
+    function formatGrade(grade){
+      return grade === "3勝クラス" ? "3勝" : grade;
+    }
+
+    function render(){
+      const app = document.getElementById("app");
+      const judged = raceData.horses.map(evaluateHorse);
+      const remains = judged.filter(h => !h.eliminated);
+      const eliminated = judged.filter(h => h.eliminated);
+
+      app.innerHTML = `
+        <section class="hero">
+          <div class="top-row">
+            <span class="tag accent">残った馬を前面表示</span>
+            <span class="tag">${escapeHtml(raceData.status)}</span>
+            <span class="tag warn">最終出馬表前</span>
+          </div>
+          <h1>${escapeHtml(raceData.raceName)}</h1>
+          <p class="lead">
+            ${escapeHtml(raceData.date)} / ${escapeHtml(raceData.course)} / ${raceData.distance}m（${escapeHtml(raceData.surface)}） /
+            ${escapeHtml(raceData.classText)} / 登録 ${raceData.registeredCount}頭
+          </p>
+        </section>
+
+        <section class="grid grid-2">
+          <article class="card">
+            <h2>強めの消し条件</h2>
+            <p class="sub">1つでも当てはまったら消し。すべてクリアした馬だけ残します。</p>
+            <div class="conditions">
+              ${raceData.conditions.map(c => `
+                <div class="condition">
+                  <div class="condition-head">
+                    <span class="condition-code">${escapeHtml(c.code)}</span>
+                    <div class="condition-title">${escapeHtml(c.title)}</div>
+                  </div>
+                  <p>${escapeHtml(c.description)}</p>
+                </div>
+              `).join("")}
+            </div>
+          </article>
+
+          <article class="card">
+            <h2>絞り込み結果</h2>
+            <p class="sub">公開用の引き算サイトとして、主観を入れずに機械的に判定しています。</p>
+            <div class="stats">
+              <div class="stat">
+                <div class="stat-label">登録頭数</div>
+                <div class="stat-value accent">${raceData.registeredCount}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">残り</div>
+                <div class="stat-value good">${remains.length}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">消し</div>
+                <div class="stat-value bad">${eliminated.length}</div>
+              </div>
+              <div class="stat">
+                <div class="stat-label">条件数</div>
+                <div class="stat-value">${raceData.conditions.length}</div>
+              </div>
+            </div>
+
+            <div class="note">
+              ${escapeHtml(raceData.note)}
+            </div>
+          </article>
+        </section>
+
+        <section class="card" style="margin-top:16px;">
+          <h2>残った馬</h2>
+          <p class="sub">この4条件をすべてクリアした馬だけを表示しています。</p>
+
+          <div class="remain-list">
+            ${remains.length ? remains.map(h => `
+              <article class="horse-card">
+                <div class="horse-top">
+                  <div class="horse-name">${escapeHtml(h.name)}</div>
+                  <div class="horse-ok">残り</div>
+                </div>
+                <div class="meta">
+                  <span class="pill">${h.age}歳</span>
+                  <span class="pill">前走: ${escapeHtml(h.lastRace)}</span>
+                  <span class="pill">着順: ${h.lastFinish}着</span>
+                  <span class="pill">格: ${escapeHtml(formatGrade(h.lastGrade))}</span>
+                  <span class="pill">前走距離: ${h.lastDistance}m</span>
+                  <span class="pill">芝1600m勝ちあり</span>
+                </div>
+              </article>
+            `).join("") : `<div class="small">残り馬はいません。</div>`}
+          </div>
+        </section>
+
+        <section class="card" style="margin-top:16px;">
+          <details>
+            <summary>
+              <span>消えた馬を見る（${eliminated.length}頭）</span>
+              <span class="small">タップで開閉</span>
+            </summary>
+            <div class="details-body">
+              ${eliminated.map(h => `
+                <article class="elim-card">
+                  <div class="elim-name">${escapeHtml(h.name)}</div>
+                  <div class="meta">
+                    <span class="pill">${h.age}歳</span>
+                    <span class="pill">前走: ${escapeHtml(h.lastRace)}</span>
+                    <span class="pill">着順: ${h.lastFinish}着</span>
+                    <span class="pill">格: ${escapeHtml(formatGrade(h.lastGrade))}</span>
+                    <span class="pill">前走距離: ${h.lastDistance}m</span>
+                  </div>
+                  <div class="reasons">
+                    ${h.reasons.map(reason => `<span class="reason">${escapeHtml(reason)}</span>`).join("")}
+                  </div>
+                </article>
+              `).join("")}
+            </div>
+          </details>
+        </section>
+
+        <section class="card" style="margin-top:16px;">
+          <h2>判定一覧表</h2>
+          <p class="sub">公開用に見やすくするため、必要最小限の項目だけを並べています。</p>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>馬名</th>
+                  <th>年齢</th>
+                  <th>前走</th>
+                  <th>前走着順</th>
+                  <th>前走格</th>
+                  <th>前走距離</th>
+                  <th>芝1600m勝ち</th>
+                  <th>判定</th>
+                  <th>消し理由</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${judged.map(h => `
+                  <tr>
+                    <td><strong>${escapeHtml(h.name)}</strong></td>
+                    <td>${h.age}</td>
+                    <td>${escapeHtml(h.lastRace)}</td>
+                    <td>${h.lastFinish}着</td>
+                    <td>${escapeHtml(formatGrade(h.lastGrade))}</td>
+                    <td>${h.lastDistance}m</td>
+                    <td>${h.hasTurfMileWin ? "あり" : "なし"}</td>
+                    <td class="status ${h.eliminated ? "bad" : "good"}">${h.eliminated ? "消し" : "残り"}</td>
+                    <td>${h.reasons.length ? h.reasons.map(escapeHtml).join(" / ") : "—"}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="footer-note">
+            ※ このページは登録馬ベースの暫定版です。最終的な出走馬・斤量・馬場などは、必ず最新の主催者発表で確認してください。
+          </div>
+        </section>
+      `;
+    }
+
+    render();
+  </script>
+</body>
+</html>
